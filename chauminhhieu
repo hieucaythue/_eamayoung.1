@@ -1,0 +1,135 @@
+repeat task.wait() until game:IsLoaded()
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- FILE RIÊNG CHO TỪNG ACC
+local saveFile = "Eama_Don_" .. player.UserId .. ".txt"
+
+-- ĐỌC DỮ LIỆU CŨ
+local savedDon = ""
+if isfile and isfile(saveFile) then
+	savedDon = readfile(saveFile)
+end
+
+-- XÓA GUI CŨ
+if playerGui:FindFirstChild("EamaCayThueGUI") then
+	playerGui.EamaCayThueGUI:Destroy()
+end
+
+-- GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "EamaCayThueGUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- FRAME
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 320, 0, 140)
+
+-- NẰM SÁT TRÊN
+mainFrame.Position = UDim2.new(0.5, -160, 0, 0)
+
+mainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+-- BO GÓC
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = mainFrame
+
+-- VIỀN XANH
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(0, 170, 255)
+stroke.Thickness = 2
+stroke.Parent = mainFrame
+
+-- TITLE
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 35)
+title.BackgroundTransparency = 1
+title.Text = "Eama Cày Thuê"
+title.TextColor3 = Color3.fromRGB(100, 200, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 22
+title.Parent = mainFrame
+
+-- HÀM CHE TÊN
+local function maskName(name)
+	local length = #name
+	local visible = math.floor(length / 2)
+
+	local firstPart = string.sub(name, 1, visible)
+	local stars = string.rep("*", length - visible)
+
+	return firstPart .. stars
+end
+
+-- NAME LABEL
+local nameLabel = Instance.new("TextLabel")
+nameLabel.Size = UDim2.new(0, 70, 0, 30)
+nameLabel.Position = UDim2.new(0, 10, 0, 45)
+nameLabel.BackgroundTransparency = 1
+nameLabel.Text = "Name:"
+nameLabel.TextColor3 = Color3.fromRGB(100, 200, 255)
+nameLabel.Font = Enum.Font.GothamBold
+nameLabel.TextSize = 18
+nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+nameLabel.Parent = mainFrame
+
+-- TÊN ACC
+local playerName = Instance.new("TextLabel")
+playerName.Size = UDim2.new(1, -90, 0, 30)
+playerName.Position = UDim2.new(0, 80, 0, 45)
+playerName.BackgroundTransparency = 1
+playerName.Text = maskName(player.Name)
+playerName.TextColor3 = Color3.fromRGB(255, 255, 255)
+playerName.Font = Enum.Font.Gotham
+playerName.TextSize = 18
+playerName.TextXAlignment = Enum.TextXAlignment.Left
+playerName.Parent = mainFrame
+
+-- LABEL ĐƠN
+local donLabel = Instance.new("TextLabel")
+donLabel.Size = UDim2.new(0, 60, 0, 35)
+donLabel.Position = UDim2.new(0, 10, 0, 85)
+donLabel.BackgroundTransparency = 1
+donLabel.Text = "Đơn:"
+donLabel.TextColor3 = Color3.fromRGB(100, 200, 255)
+donLabel.Font = Enum.Font.GothamBold
+donLabel.TextSize = 18
+donLabel.TextXAlignment = Enum.TextXAlignment.Left
+donLabel.Parent = mainFrame
+
+-- TEXTBOX ĐƠN
+local donBox = Instance.new("TextBox")
+donBox.Size = UDim2.new(1, -80, 0, 35)
+donBox.Position = UDim2.new(0, 70, 0, 85)
+donBox.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+donBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+donBox.PlaceholderText = "Nhập tên đơn..."
+donBox.Text = savedDon
+donBox.Font = Enum.Font.GothamBold
+donBox.TextSize = 18
+donBox.ClearTextOnFocus = false
+donBox.Parent = mainFrame
+
+-- BO GÓC
+local donCorner = Instance.new("UICorner")
+donCorner.CornerRadius = UDim.new(0, 8)
+donCorner.Parent = donBox
+
+-- VIỀN
+local donStroke = Instance.new("UIStroke")
+donStroke.Color = Color3.fromRGB(0, 170, 255)
+donStroke.Thickness = 1.5
+donStroke.Parent = donBox
+
+-- TỰ ĐỘNG LƯU THEO TỪNG ACC
+donBox:GetPropertyChangedSignal("Text"):Connect(function()
+	if writefile then
+		writefile(saveFile, donBox.Text)
+	end
+end)
